@@ -19,16 +19,16 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
 
     public UserResponse register(RegisterRequest registerRequest) {
-        String correctEmail = registerRequest.email().toLowerCase(Locale.ROOT).strip();
+        String cleanEmail = registerRequest.email().toLowerCase(Locale.ROOT).strip();
 
-        if (userRepository.existsByEmail(correctEmail)) {
+        if (userRepository.existsByEmail(cleanEmail)) {
             throw new EmailAlreadyExistsException(registerRequest.email());
         }
         String passwordHash = passwordEncoder.encode(registerRequest.password());
 
         User userSaved = userRepository.save(new User(
                 registerRequest.name(), registerRequest.surname(),
-                correctEmail, registerRequest.city(), passwordHash));
+                cleanEmail, registerRequest.city(), passwordHash));
 
         return UserMapper.toDto(userSaved);
     }
