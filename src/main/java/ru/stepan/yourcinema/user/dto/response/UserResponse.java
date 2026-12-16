@@ -1,4 +1,4 @@
-package ru.stepan.yourcinema.user.dto;
+package ru.stepan.yourcinema.user.dto.response;
 
 import ru.stepan.yourcinema.user.entity.Role;
 

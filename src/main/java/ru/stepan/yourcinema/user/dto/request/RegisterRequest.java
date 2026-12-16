@@ -1,8 +1,9 @@
-package ru.stepan.yourcinema.user.dto;
+package ru.stepan.yourcinema.user.dto.request;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import ru.stepan.yourcinema.user.validation.PasswordByteLength;
 
 public record RegisterRequest(
         @NotBlank
@@ -17,6 +18,7 @@ public record RegisterRequest(
         String email,
         @Size(max = 255)
         String city,
+        @PasswordByteLength
         @NotBlank
         @Size(min = 8, message = "Password must be at least 8 characters long")
         String password

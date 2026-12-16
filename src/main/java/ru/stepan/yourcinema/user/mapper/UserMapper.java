@@ -1,7 +1,7 @@
 package ru.stepan.yourcinema.user.mapper;
 
 import lombok.experimental.UtilityClass;
-import ru.stepan.yourcinema.user.dto.UserResponse;
+import ru.stepan.yourcinema.user.dto.response.UserResponse;
 import ru.stepan.yourcinema.user.entity.User;
 
 @UtilityClass

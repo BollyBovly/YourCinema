@@ -3,12 +3,10 @@ package ru.stepan.yourcinema.user.controller;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-import ru.stepan.yourcinema.user.dto.RegisterRequest;
-import ru.stepan.yourcinema.user.dto.UserResponse;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
+import ru.stepan.yourcinema.user.dto.request.RegisterRequest;
+import ru.stepan.yourcinema.user.dto.response.UserResponse;
 import ru.stepan.yourcinema.user.service.UserService;
 
 @RestController
@@ -28,5 +26,12 @@ public class AuthController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(userDto);
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<String> profile(
+            Authentication authentication
+    ) {
+        return ResponseEntity.ok(authentication.getName());
     }
 }
