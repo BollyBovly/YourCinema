@@ -5,6 +5,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import ru.stepan.yourcinema.catalog.exception.CatalogConflictException;
+import ru.stepan.yourcinema.catalog.exception.ResourceNotFoundException;
 import ru.stepan.yourcinema.user.dto.response.ValidationErrorResponse;
 
 import java.time.Instant;
@@ -15,18 +17,32 @@ import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
-    Instant timestamp = Instant.now();
     @ExceptionHandler(EmailAlreadyExistsException.class)
     public ResponseEntity<ErrorResponse> handleEmailAlreadyTaken(EmailAlreadyExistsException e) {
         HttpStatus httpStatus = HttpStatus.CONFLICT;
         ErrorResponse errorResponse = new ErrorResponse(
                 httpStatus.value(),
                 e.getMessage(),
-                timestamp
+                Instant.now()
         );
         return ResponseEntity
                 .status(httpStatus)
                 .body(errorResponse);
+    }
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleResourceNotFound(ResourceNotFoundException e) {
+        return catalogError(HttpStatus.NOT_FOUND, e);
+    }
+
+    @ExceptionHandler(CatalogConflictException.class)
+    public ResponseEntity<ErrorResponse> handleCatalogConflict(CatalogConflictException e) {
+        return catalogError(HttpStatus.CONFLICT, e);
+    }
+
+    private ResponseEntity<ErrorResponse> catalogError(HttpStatus status, RuntimeException e) {
+        return ResponseEntity.status(status)
+                .body(new ErrorResponse(status.value(), e.getMessage(), Instant.now()));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -43,7 +59,7 @@ public class GlobalExceptionHandler {
                 new ValidationErrorResponse(
                         httpStatus.value(),
                         "Validation failed",
-                        timestamp,
+                        Instant.now(),
                         errors
                 );
         return ResponseEntity.badRequest().body(errorResponse);

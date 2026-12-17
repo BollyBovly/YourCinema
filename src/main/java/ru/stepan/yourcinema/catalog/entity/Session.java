@@ -14,7 +14,6 @@ import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -48,7 +47,6 @@ public class Session {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
-    @Setter
     private SessionStatus status = SessionStatus.SCHEDULED;
 
     public Session(Film film, Hall hall, Instant startTime, Instant endTime, BigDecimal price) {
@@ -57,5 +55,9 @@ public class Session {
         this.startTime = startTime;
         this.endTime = endTime;
         this.price = price;
+    }
+
+    public void cancel() {
+        status = SessionStatus.CANCELLED;
     }
 }
