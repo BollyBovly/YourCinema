@@ -1,6 +1,8 @@
 package ru.stepan.yourcinema.catalog.repository;
 
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import ru.stepan.yourcinema.catalog.entity.Session;
 import ru.stepan.yourcinema.catalog.entity.SessionStatus;
 
@@ -15,6 +17,9 @@ public interface SessionRepository extends JpaRepository<Session, UUID> {
     List<Session> findAllByHall_Id(UUID hallId);
 
     Optional<Session> findByIdAndFilm_HiddenFalse(UUID id);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<Session> findLockedById(UUID id);
 
     List<Session> findAllByStatusAndStartTimeAfterAndFilm_HiddenFalseOrderByStartTimeAsc(
             SessionStatus status, Instant startTime

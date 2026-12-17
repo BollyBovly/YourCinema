@@ -17,6 +17,7 @@ import ru.stepan.yourcinema.catalog.mapper.SessionMapper;
 import ru.stepan.yourcinema.catalog.repository.FilmRepository;
 import ru.stepan.yourcinema.catalog.repository.HallRepository;
 import ru.stepan.yourcinema.catalog.repository.SessionRepository;
+import ru.stepan.yourcinema.common.persistence.DatabaseConstraints;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -73,11 +74,8 @@ public class SessionService {
 
     @Transactional
     public void cancel(UUID id) {
-        getSession(id).cancel();
-    }
-
-    private Session getSession(UUID id) {
-        return sessionRepository.findById(id)
+        Session session = sessionRepository.findLockedById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Session", id));
+        session.cancel();
     }
 }

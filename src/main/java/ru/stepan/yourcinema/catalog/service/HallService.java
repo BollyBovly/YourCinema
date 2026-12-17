@@ -15,6 +15,7 @@ import ru.stepan.yourcinema.catalog.mapper.HallMapper;
 import ru.stepan.yourcinema.catalog.repository.CinemaRepository;
 import ru.stepan.yourcinema.catalog.repository.HallRepository;
 import ru.stepan.yourcinema.catalog.repository.SeatRepository;
+import ru.stepan.yourcinema.common.persistence.DatabaseConstraints;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -5,6 +5,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import ru.stepan.yourcinema.booking.exception.BookingConflictException;
+import ru.stepan.yourcinema.booking.exception.BookingNotFoundException;
+import ru.stepan.yourcinema.booking.exception.InvalidSeatSelectionException;
 import ru.stepan.yourcinema.catalog.exception.CatalogConflictException;
 import ru.stepan.yourcinema.catalog.exception.ResourceNotFoundException;
 import ru.stepan.yourcinema.user.dto.response.ValidationErrorResponse;
@@ -30,17 +33,22 @@ public class GlobalExceptionHandler {
                 .body(errorResponse);
     }
 
-    @ExceptionHandler(ResourceNotFoundException.class)
-    public ResponseEntity<ErrorResponse> handleResourceNotFound(ResourceNotFoundException e) {
-        return catalogError(HttpStatus.NOT_FOUND, e);
+    @ExceptionHandler({ResourceNotFoundException.class, BookingNotFoundException.class})
+    public ResponseEntity<ErrorResponse> handleResourceNotFound(RuntimeException e) {
+        return errorResponse(HttpStatus.NOT_FOUND, e);
     }
 
-    @ExceptionHandler(CatalogConflictException.class)
-    public ResponseEntity<ErrorResponse> handleCatalogConflict(CatalogConflictException e) {
-        return catalogError(HttpStatus.CONFLICT, e);
+    @ExceptionHandler({CatalogConflictException.class, BookingConflictException.class})
+    public ResponseEntity<ErrorResponse> handleConflict(RuntimeException e) {
+        return errorResponse(HttpStatus.CONFLICT, e);
     }
 
-    private ResponseEntity<ErrorResponse> catalogError(HttpStatus status, RuntimeException e) {
+    @ExceptionHandler(InvalidSeatSelectionException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidSeatSelection(InvalidSeatSelectionException e) {
+        return errorResponse(HttpStatus.BAD_REQUEST, e);
+    }
+
+    private ResponseEntity<ErrorResponse> errorResponse(HttpStatus status, RuntimeException e) {
         return ResponseEntity.status(status)
                 .body(new ErrorResponse(status.value(), e.getMessage(), Instant.now()));
     }

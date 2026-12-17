@@ -24,7 +24,15 @@ docker compose up -d db
    docker compose exec db psql -U your-cinema -d postgres -c "UPDATE users SET role = 'ADMIN' WHERE email = 'catalog-admin@example.com'"
    ```
 
-3. В Postman выберите **Basic Auth** с email и паролем тестовой записи. Непосредственно перед каждым административным `POST` или `PATCH` вызовите `GET {{baseUrl}}/auth/csrf` с теми же данными. Оставьте cookie `XSRF-TOKEN` в Postman и добавьте в запрос записи заголовок с именем `headerName` и свежим значением `token` из JSON-ответа.
+3. Сохраните `GET {{baseUrl}}/auth/csrf` в коллекции и настройте **Basic Auth** с email и паролем тестовой записи. В **Scripts → Post-response** добавьте скрипт.
+
+   ```javascript
+   if (pm.response.code === 200) {
+       pm.collectionVariables.set("csrfToken", pm.response.json().token);
+   }
+   ```
+
+   Непосредственно перед каждым административным `POST` или `PATCH` выполните `GET /auth/csrf`. Postman должен сохранить cookie `XSRF-TOKEN`. В запросах записи укажите `X-XSRF-TOKEN` со значением `{{csrfToken}}`, а для JSON-тела добавьте `Content-Type: application/json`.
 4. Создайте кинотеатр, зал, фильм и сеанс в указанном порядке. Сохраните `id` из ответов как переменные `cinemaId`, `hallId`, `filmId` и `sessionId`. Задайте `sessionStart` будущим временем в ISO 8601, например `2030-01-15T18:30:00Z`.
 
 | Запрос | JSON | Ответ |
